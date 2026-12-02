@@ -47,14 +47,21 @@ function guardarSesiones(array $sesiones): bool
 
 function estaEnLinea(array $s): bool
 {
-    if (!empty($s['desconectado_forzado'])) {
-        return false;
-    }
+    $ahora = time();
     $ultimo = (int)($s['ultimo_latido'] ?? 0);
+
+    if (!empty($s['desconectado_pendiente_desde'])) {
+        $desde = (int)$s['desconectado_pendiente_desde'];
+        if (($ahora - $desde) >= 3 && $ultimo <= $desde) {
+            return false;
+        }
+    }
+
     if ($ultimo <= 0) {
         return false;
     }
-    return (time() - $ultimo) <= TIEMPO_DESCONEXION_SEG;
+
+    return ($ahora - $ultimo) <= TIEMPO_DESCONEXION_SEG;
 }
 
 function botonesSesion(string $sid): array
