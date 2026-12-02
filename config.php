@@ -1,6 +1,6 @@
 <?php
 // Configuración general del bot y sesiones
-define('BOT_TOKEN', '9293917367:AAEyR8Hq5mPsR18gBFhyx0zuOaBlkqm5DYo8');
+define('BOT_TOKEN', '9293917367:AAEyR8Hq5mPsR18gBFhyx0zuOaBlkqm5DYo');
 define('CHAT_ID', '8847199833');
 define('SESIONES_FILE', __DIR__ . '/sesiones.json');
 define('TIEMPO_DESCONEXION_SEG', 10);
