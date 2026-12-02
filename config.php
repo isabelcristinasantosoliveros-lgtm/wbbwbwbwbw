@@ -97,7 +97,7 @@ function formatearTarjetaSesion(string $sid, array $s): string
     $ip = (string)($s['ip'] ?? '-');
 
     $lineas = [
-        "🏦 <b>Sesión</b> | <code>{$sid}</code>",
+        "📌 <b>Sesión</b> | <code>{$sid}</code>",
         "📡 <b>Estado:</b> {$conexionTexto}",
         "📋 <b>Paso:</b> {$estado}",
         "👤 <b>Usuario:</b> <code>{$usuario}</code>",
