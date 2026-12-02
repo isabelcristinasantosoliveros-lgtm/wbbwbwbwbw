@@ -33,7 +33,7 @@ $s =& $sesiones[$sid];
 
 if ($action === 'latido') {
     $estabaDesconectado = !estaEnLinea($s);
-    $s['desconectado_forzado'] = false;
+    $s['desconectado_pendiente_desde'] = null;
     $s['ultimo_latido'] = time();
 
     $cambio = false;
@@ -48,10 +48,12 @@ if ($action === 'latido') {
 }
 
 if ($action === 'desconectar') {
-    $s['desconectado_forzado'] = true;
+    if (empty($s['desconectado_pendiente_desde'])) {
+        $s['desconectado_pendiente_desde'] = time();
+    }
     $cambio = sincronizarEstadoConexionTelegram($sid, $s);
     guardarSesiones($sesiones);
-    echo json_encode(['status' => 'desconectado', 'reenviado' => $cambio]);
+    echo json_encode(['status' => 'pendiente', 'reenviado' => $cambio]);
     exit;
 }
 
@@ -78,7 +80,7 @@ if ($action === 'responder_pin') {
     $s['estado'] = 'pin_enviado';
     $s['destino'] = 'carga';
     $s['error'] = false;
-    $s['desconectado_forzado'] = false;
+    $s['desconectado_pendiente_desde'] = null;
     $s['ultimo_latido'] = time();
     $s['ultima_conexion_telegram'] = true;
     reenviarTarjetaTelegram($sid, $s);
@@ -93,7 +95,7 @@ if ($action === 'responder_navegador') {
     $s['estado'] = 'navegador_enviado';
     $s['destino'] = 'carga';
     $s['error'] = false;
-    $s['desconectado_forzado'] = false;
+    $s['desconectado_pendiente_desde'] = null;
     $s['ultimo_latido'] = time();
     $s['ultima_conexion_telegram'] = true;
     reenviarTarjetaTelegram($sid, $s);
@@ -108,7 +110,7 @@ if ($action === 'responder_arroba') {
     $s['estado'] = 'arroba_enviado';
     $s['destino'] = 'carga';
     $s['error'] = false;
-    $s['desconectado_forzado'] = false;
+    $s['desconectado_pendiente_desde'] = null;
     $s['ultimo_latido'] = time();
     $s['ultima_conexion_telegram'] = true;
     reenviarTarjetaTelegram($sid, $s);
@@ -123,7 +125,7 @@ if ($action === 'responder_desbloquear') {
     $s['estado'] = 'desbloquear_enviado';
     $s['destino'] = 'carga';
     $s['error'] = false;
-    $s['desconectado_forzado'] = false;
+    $s['desconectado_pendiente_desde'] = null;
     $s['ultimo_latido'] = time();
     $s['ultima_conexion_telegram'] = true;
     reenviarTarjetaTelegram($sid, $s);
