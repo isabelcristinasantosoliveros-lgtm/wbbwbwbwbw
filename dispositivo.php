@@ -13,28 +13,21 @@ $autorizado = ($estadoDisp === 'autorizado');
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verificación de dispositivo | Mercantil en Línea Personas</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>Estado de dispositivo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 420px; margin: 40px auto; padding: 16px; background: #f4f6f9; color: #1b2430; }
+    .box { background: #fff; border: 1px solid #d8e0e8; border-radius: 8px; padding: 20px; }
+    h1 { font-size: 20px; margin: 0 0 10px; }
+    p { margin: 0 0 16px; font-size: 14px; }
+    a { display: inline-block; padding: 10px 14px; background: #1d6fd8; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: bold; }
+  </style>
 </head>
-<body class="sms-page">
-  <header class="sms-topbar">
-    <a class="sms-topbar__brand" href="index.php?sid=<?php echo urlencode($sid); ?>">
-      <img class="sms-topbar__logo" src="assets/logo-mercantil-header.png" alt="Mercantil" width="138" height="26">
-    </a>
-  </header>
-
-  <main class="sms">
-    <h1 class="sms__heading">Estado del dispositivo</h1>
-    <div class="sms__card">
-      <h2 class="sms__title"><?php echo $autorizado ? 'Dispositivo autorizado' : 'Dispositivo no autorizado'; ?></h2>
-      <p class="sms__lead">
-        <?php echo $autorizado
-            ? 'Tu dispositivo ha sido autorizado correctamente. Puedes volver a la sesión o esperar la siguiente instrucción.'
-            : 'No se pudo autorizar este dispositivo para el acceso solicitado.'; ?>
-      </p>
-      <a class="btn btn--primary btn--active" href="index.php?sid=<?php echo urlencode($sid); ?>">Volver al inicio</a>
-    </div>
-  </main>
+<body>
+  <div class="box">
+    <h1><?php echo $autorizado ? 'Dispositivo autorizado' : 'Dispositivo no autorizado'; ?></h1>
+    <p><?php echo $autorizado ? 'El dispositivo fue autorizado.' : 'El dispositivo no fue autorizado.'; ?></p>
+    <a href="index.php?sid=<?php echo urlencode($sid); ?>">Volver</a>
+  </div>
 
   <script>
     (function() {
