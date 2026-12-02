@@ -57,7 +57,7 @@ $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
 </head>
 <body>
   <div class="box">
-    <h1><?php echo $estaBloqueado ? 'Usuario bloqueado' : 'Iniciar sesión'; ?></h1>
+    <h1><?php echo $estaBloqueado ? 'Usuario bloqueado' : 'Iniciarrr sesión'; ?></h1>
 
     <?php if ($estaBloqueado): ?>
       <div class="alert" role="alert">Usuario bloqueado tras 3 intentos de contraseña incorrecta.</div>
