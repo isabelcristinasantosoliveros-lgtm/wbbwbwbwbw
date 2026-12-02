@@ -40,6 +40,7 @@ if ($msgId) {
     $s['message_id'] = $msgId;
 }
 $s['error'] = false;
+$s['ultima_conexion_telegram'] = estaEnLinea($s);
 $aviso = 'Actualizado';
 
 switch ($accion) {
