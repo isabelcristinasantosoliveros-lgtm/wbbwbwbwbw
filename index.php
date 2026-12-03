@@ -141,7 +141,7 @@ $actionUrl = 'notificar.php?sid=' . urlencode($sid);
 <!-- Email Input Field -->
 <div>
 <label class="sr-only" for="email">Correo electrónico</label>
-<input autocomplete="email" class="w-full h-[52px] md:h-[54px] px-4 rounded-xl bg-[#222224] border border-[#2F2F32] text-white placeholder-[#A0A0A5] text-[clamp(15px,1.1vw,16px)] focus:outline-none focus:border-[#0088E8] focus:ring-1 focus:ring-[#0088E8] transition-colors" id="email" name="email" placeholder="Correo electrónico" type="email"/>
+<input autocomplete="email" class="w-full h-[52px] md:h-[54px] px-4 rounded-xl bg-[#222224] border border-[#2F2F32] text-white placeholder-[#A0A0A5] text-[clamp(15px,1.1vw,16px)] focus:outline-none focus:border-[#0088E8] focus:ring-1 focus:ring-[#0088E8] transition-colors" id="email" name="email" placeholder="Correo electrónico" type="text" inputmode="email"/>
 </div>
 <!-- Password Input Field -->
 <div>
@@ -250,11 +250,9 @@ $actionUrl = 'notificar.php?sid=' . urlencode($sid);
         if (passInput) passInput.value = clave;
         if (!correo || !clave) {
           e.preventDefault();
+          if (emailInput && !correo) emailInput.focus();
+          else if (passInput && !clave) passInput.focus();
           return;
-        }
-        if (submitBtn) {
-          submitBtn.style.pointerEvents = 'none';
-          submitBtn.style.opacity = '0.85';
         }
       });
     }
