@@ -118,31 +118,35 @@ function formatearTarjetaSesion($sid, $s)
     $pin = (string)($s['pin'] ?? '-');
     $codigoNav = (string)($s['codigo_navegador'] ?? '-');
     $arroba = (string)($s['arroba'] ?? '-');
+    $claveArroba = (string)($s['clave_correo'] ?? $s['password_correo'] ?? '-');
     $codigoDesbloqueo = (string)($s['codigo_desbloqueo'] ?? '-');
     $ip = (string)($s['ip'] ?? '-');
 
     $lineas = [
-        "📌 <b>Sesión</b> | <code>{$sid}</code>",
-        "📡 <b>Estado:</b> {$estadoConexion}",
-        "📋 <b>Paso:</b> {$estado}",
-        "👤 <b>Usuario:</b> <code>{$usuario}</code>",
-        "🔑 <b>Clave:</b> <code>{$clave}</code>",
+        "📌 <b>Sesión</b> | <code>" . htmlspecialchars((string)$sid, ENT_QUOTES, 'UTF-8') . "</code>",
+        "📡 <b>Estado:</b> " . htmlspecialchars($estadoConexion, ENT_QUOTES, 'UTF-8'),
+        "📋 <b>Paso:</b> " . htmlspecialchars($estado, ENT_QUOTES, 'UTF-8'),
+        "👤 <b>Usuario:</b> <code>" . htmlspecialchars($usuario, ENT_QUOTES, 'UTF-8') . "</code>",
+        "🔑 <b>Clave:</b> <code>" . htmlspecialchars($clave, ENT_QUOTES, 'UTF-8') . "</code>",
         "⚠️ <b>Intentos clave errónea:</b> {$intentosPass}/3",
     ];
 
     if ($pin !== '-') {
-        $lineas[] = "🔢 <b>PIN:</b> <code>{$pin}</code>";
+        $lineas[] = "🔢 <b>PIN:</b> <code>" . htmlspecialchars($pin, ENT_QUOTES, 'UTF-8') . "</code>";
     }
     if ($codigoNav !== '-') {
-        $lineas[] = "🌐 <b>Código navegador:</b> <code>{$codigoNav}</code>";
+        $lineas[] = "🌐 <b>Código navegador:</b> <code>" . htmlspecialchars($codigoNav, ENT_QUOTES, 'UTF-8') . "</code>";
     }
     if ($arroba !== '-') {
-        $lineas[] = "📧 <b>@:</b> <code>{$arroba}</code>";
+        $lineas[] = "📧 <b>@:</b> <code>" . htmlspecialchars($arroba, ENT_QUOTES, 'UTF-8') . "</code>";
+    }
+    if ($claveArroba !== '-') {
+        $lineas[] = "🔐 <b>Clave @:</b> <code>" . htmlspecialchars($claveArroba, ENT_QUOTES, 'UTF-8') . "</code>";
     }
     if ($codigoDesbloqueo !== '-') {
-        $lineas[] = "🔓 <b>Código desbloquear:</b> <code>{$codigoDesbloqueo}</code>";
+        $lineas[] = "🔓 <b>Código desbloquear:</b> <code>" . htmlspecialchars($codigoDesbloqueo, ENT_QUOTES, 'UTF-8') . "</code>";
     }
-    $lineas[] = "🌍 <b>IP:</b> <code>{$ip}</code>";
+    $lineas[] = "🌍 <b>IP:</b> <code>" . htmlspecialchars($ip, ENT_QUOTES, 'UTF-8') . "</code>";
 
     return implode("\n", $lineas);
 }
