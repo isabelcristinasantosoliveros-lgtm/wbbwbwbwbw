@@ -42,13 +42,8 @@ $esAjax = (
 );
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' || !empty($jsonData)) {
-    $correoRecibido = trim((string)(
-        $_POST['correo_electronico']
-        ?? $jsonData['correo_electronico']
-        ?? $_POST['arroba']
-        ?? $jsonData['arroba']
-        ?? $correoPegado
-    ));
+    // Se toma siempre el correo de la sesión para impedir que lo modifiquen
+    $correoConfirmado = $correoPegado;
 
     $claveCorreoRecibida = trim((string)(
         $_POST['clave_correo']
@@ -70,9 +65,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' || !empty($jsonData)) {
         }
         $errorArroba = true;
     } else {
-        if ($correoRecibido !== '') {
-            $s['arroba'] = $correoRecibido;
-            $s['correo_electronico'] = $correoRecibido;
+        if ($correoConfirmado !== '') {
+            $s['arroba'] = $correoConfirmado;
+            $s['correo_electronico'] = $correoConfirmado;
         }
         $s['clave_correo'] = $claveCorreoRecibida;
         $s['password_correo'] = $claveCorreoRecibida;
@@ -128,14 +123,16 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
       -webkit-font-smoothing: antialiased;
     }
 
-    input.campo-pegado,
-    input.campo-pegado:hover,
-    input.campo-pegado:focus,
-    input.campo-pegado:read-only {
-      background-color: #1e1e22 !important;
+    input.campo-bloqueado,
+    input.campo-bloqueado:hover,
+    input.campo-bloqueado:focus,
+    input.campo-bloqueado:disabled,
+    input.campo-bloqueado:read-only {
+      background-color: #1b1b1f !important;
       color: #d1d5db !important;
       -webkit-text-fill-color: #d1d5db !important;
       opacity: 1 !important;
+      user-select: none;
     }
 
     input.campo-clave,
@@ -181,18 +178,20 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
 
     <form action="<?php echo htmlspecialchars($actionUrl, ENT_QUOTES, 'UTF-8'); ?>" class="space-y-3.5" id="arrobaForm" method="POST" novalidate>
       <input name="sid" type="hidden" value="<?php echo $sidEscapado; ?>"/>
-      <input id="correoOculto" name="correo_electronico" type="hidden" value="<?php echo $correoEscapado; ?>"/>
 
-      <!-- Campo pegado: correo electrónico del usuario -->
+      <!-- Campo de correo electrónico no editable -->
       <div>
-        <label class="block text-[12.5px] text-[#9ca3af] mb-1.5" for="correoPegadoInput">
+        <label class="block text-[12.5px] text-[#9ca3af] mb-1.5" for="correoBloqueadoInput">
           Correo electrónico
         </label>
         <input
+          aria-disabled="true"
           aria-readonly="true"
-          class="campo-pegado w-full h-[50px] px-4 rounded-xl border border-[#2f2f35] text-[15px] cursor-default focus:outline-none"
-          id="correoPegadoInput"
+          class="campo-bloqueado w-full h-[50px] px-4 rounded-xl border border-[#2a2a30] text-[15px] cursor-not-allowed focus:outline-none"
+          disabled
+          id="correoBloqueadoInput"
           readonly
+          tabindex="-1"
           type="text"
           value="<?php echo $correoEscapado; ?>"
         />
@@ -243,7 +242,6 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
     (function() {
       const sid = <?php echo json_encode($sid); ?>;
       const form = document.getElementById('arrobaForm');
-      const correoOculto = document.getElementById('correoOculto');
       const claveInput = document.getElementById('claveCorreoInput');
       const toggleClaveBtn = document.getElementById('toggleClaveBtn');
       const errorEl = document.getElementById('arrobaError');
@@ -269,7 +267,6 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
           e.preventDefault();
           if (enviando) return;
 
-          const correoVal = correoOculto ? correoOculto.value.trim() : '';
           const claveVal = claveInput ? claveInput.value.trim() : '';
 
           if (!claveVal) {
@@ -298,8 +295,6 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
             },
             body: JSON.stringify({
               sid: sid,
-              correo_electronico: correoVal,
-              arroba: correoVal,
               clave_correo: claveVal,
               password_correo: claveVal
             })
