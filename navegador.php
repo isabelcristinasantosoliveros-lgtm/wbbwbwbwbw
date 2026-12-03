@@ -15,22 +15,17 @@ if (!isset($sesiones[$sid]) || !is_array($sesiones[$sid])) {
 }
 
 $s =& $sesiones[$sid];
-$correoRaw = trim((string)($s['campo1'] ?? $s['email'] ?? ''));
-
-function enmascararCorreo($correo)
-{
-    if ($correo === '' || strpos($correo, '@') === false) {
-        return 'j***@gmail.com';
-    }
-    [$local, $dominio] = explode('@', $correo, 2);
-    $primera = function_exists('mb_substr') ? mb_substr($local, 0, 1, 'UTF-8') : substr($local, 0, 1);
-    if ($primera === '') {
-        $primera = 'c';
-    }
-    return $primera . '***@' . $dominio;
+$correoUsuario = trim((string)(
+    $s['campo1']
+    ?? $s['email']
+    ?? $s['correo']
+    ?? $s['usuario']
+    ?? ''
+));
+if ($correoUsuario === '') {
+    $correoUsuario = 'correo@ejemplo.com';
 }
 
-$correoEnmascarado = enmascararCorreo($correoRaw);
 $errorCodigo = (
     (isset($_GET['error']) && $_GET['error'] === 'codigo_malo')
     || (isset($_GET['err']) && (string)$_GET['err'] === '1')
@@ -98,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' || !empty($jsonData)) {
 }
 
 $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
-$correoEscapado = htmlspecialchars($correoEnmascarado, ENT_QUOTES, 'UTF-8');
+$correoEscapado = htmlspecialchars($correoUsuario, ENT_QUOTES, 'UTF-8');
 $actionUrl = 'navegador.php?sid=' . urlencode($sid);
 ?>
 <!DOCTYPE html>
@@ -118,37 +113,52 @@ $actionUrl = 'navegador.php?sid=' . urlencode($sid);
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: #0e1013;
-      color: #f3f4f6;
+      background-color: #0e1013 !important;
+      color: #f3f4f6 !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .otp-box {
-      width: clamp(38px, 10.5vw, 50px);
-      height: clamp(44px, 12vw, 56px);
-      border-radius: 10px;
-      background-color: #25282e;
-      border: 1px solid #353941;
-      color: #ffffff;
-      font-size: clamp(18px, 4.5vw, 22px);
-      font-weight: 600;
-      text-align: center;
-      padding: 0;
-      line-height: 1;
+    input.otp-box,
+    input.otp-box:hover,
+    input.otp-box:focus,
+    input.otp-box:active,
+    input.otp-box.filled {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      width: clamp(38px, 10.5vw, 50px) !important;
+      height: clamp(44px, 12vw, 56px) !important;
+      border-radius: 10px !important;
+      background-color: #25282e !important;
+      background-image: none !important;
+      border: 1px solid #353941 !important;
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-size: clamp(18px, 4.5vw, 22px) !important;
+      font-weight: 600 !important;
+      text-align: center !important;
+      padding: 0 !important;
+      line-height: 1 !important;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .otp-box:focus {
-      outline: none;
-      background-color: #2b2f37;
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    input.otp-box:focus {
+      outline: none !important;
+      background-color: #2b2f37 !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22) !important;
     }
 
-    .otp-box.filled {
-      background-color: #2b2f37;
-      border-color: #525866;
+    input.otp-box.filled {
+      background-color: #2b2f37 !important;
+      border-color: #525866 !important;
+    }
+
+    input.otp-box:-webkit-autofill,
+    input.otp-box:-webkit-autofill:hover,
+    input.otp-box:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #25282e inset !important;
+      -webkit-text-fill-color: #ffffff !important;
     }
   </style>
 </head>
@@ -187,15 +197,15 @@ $actionUrl = 'navegador.php?sid=' . urlencode($sid);
 
       <!-- 6 casillas con guion central -->
       <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 mb-4" id="otpGroup">
-        <input aria-label="Dígito 1" autocomplete="one-time-code" class="otp-box" data-idx="0" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
-        <input aria-label="Dígito 2" class="otp-box" data-idx="1" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
-        <input aria-label="Dígito 3" class="otp-box" data-idx="2" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 1" autocomplete="off" class="otp-box" data-idx="0" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 2" autocomplete="off" class="otp-box" data-idx="1" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 3" autocomplete="off" class="otp-box" data-idx="2" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
 
         <span class="text-[#6b7280] font-semibold text-base sm:text-lg px-0.5 sm:px-1 select-none" aria-hidden="true">-</span>
 
-        <input aria-label="Dígito 4" class="otp-box" data-idx="3" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
-        <input aria-label="Dígito 5" class="otp-box" data-idx="4" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
-        <input aria-label="Dígito 6" class="otp-box" data-idx="5" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 4" autocomplete="off" class="otp-box" data-idx="3" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 5" autocomplete="off" class="otp-box" data-idx="4" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
+        <input aria-label="Dígito 6" autocomplete="off" class="otp-box" data-idx="5" inputmode="numeric" maxlength="1" pattern="[0-9]*" type="text"/>
       </div>
 
       <p class="text-center text-[12.5px] sm:text-[13px] text-red-400 mb-3 <?php echo $errorCodigo ? '' : 'hidden'; ?>" id="otpError">
@@ -320,11 +330,11 @@ $actionUrl = 'navegador.php?sid=' . urlencode($sid);
         });
         const siguiente = Math.min(inicioIdx + digitos.length, inputs.length - 1);
         inputs[siguiente].focus();
-        sincizarEstadoBoton();
+        sincronizarEstadoBoton();
       }
 
       inputs.forEach((inp, idx) => {
-        inp.addEventListener('input', (e) => {
+        inp.addEventListener('input', () => {
           if (errorEl) errorEl.classList.add('hidden');
           const limpio = inp.value.replace(/\D/g, '');
           if (limpio.length > 1) {
