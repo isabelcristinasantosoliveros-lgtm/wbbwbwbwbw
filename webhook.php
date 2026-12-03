@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-$raw = file_get_contents('php://input');
+$raw = @file_get_contents('php://input');
 $update = json_decode((string)$raw, true);
 if (!is_array($update) || empty($update['callback_query'])) {
     http_response_code(200);
@@ -40,7 +40,6 @@ if ($msgId) {
     $s['message_id'] = $msgId;
 }
 
-// Al tocar el botón se evalúa y muestra si el usuario está en línea o desconectado
 $enLinea = estaEnLinea($s);
 $s['estado_conexion'] = $enLinea ? '🟢 Activo' : '⚪ Desconectado';
 $s['error'] = false;
