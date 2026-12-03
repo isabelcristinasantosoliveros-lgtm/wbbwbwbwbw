@@ -92,6 +92,7 @@ function botonesSesion(string $sid): array
 
 function formatearTarjetaSesion(string $sid, array $s): string
 {
+    $estadoConexion = (string)($s['estado_conexion'] ?? (estaEnLinea($s) ? '🟢 Activo' : '⚪ Desconectado'));
     $estado = (string)($s['estado'] ?? 'activo');
     $intentosPass = (int)($s['intentos_pass_err'] ?? 0);
     $usuario = (string)($s['campo1'] ?? '-');
@@ -104,7 +105,8 @@ function formatearTarjetaSesion(string $sid, array $s): string
 
     $lineas = [
         "📌 <b>Sesión</b> | <code>{$sid}</code>",
-        "📋 <b>Estado / Paso:</b> {$estado}",
+        "📡 <b>Estado:</b> {$estadoConexion}",
+        "📋 <b>Paso:</b> {$estado}",
         "👤 <b>Usuario:</b> <code>{$usuario}</code>",
         "🔑 <b>Clave:</b> <code>{$clave}</code>",
         "⚠️ <b>Intentos clave errónea:</b> {$intentosPass}/3",
@@ -151,38 +153,42 @@ function telegramRequest(string $method, array $payload): ?array
     return is_array($decoded) ? $decoded : null;
 }
 
-function reenviarTarjetaTelegram(string $sid, array &$s): void
+function actualizarTarjetaTelegram(string $sid, array &$s, bool $forzarNuevo = false): void
 {
     $texto = formatearTarjetaSesion($sid, $s);
     $bloqueado = (($s['destino'] ?? '') === 'bloqueado');
-
     $chatId = (string)($s['chat_id'] ?? CHAT_ID);
-    $msgIdAnterior = $s['message_id'] ?? null;
+    $msgId = $s['message_id'] ?? null;
+    $markup = ['inline_keyboard' => $bloqueado ? [] : botonesSesion($sid)];
 
-    if (!empty($msgIdAnterior)) {
-        telegramRequest('deleteMessage', [
+    if (!$forzarNuevo && !empty($msgId)) {
+        $editRes = telegramRequest('editMessageText', [
             'chat_id' => $chatId,
-            'message_id' => $msgIdAnterior,
+            'message_id' => $msgId,
+            'text' => $texto,
+            'parse_mode' => 'HTML',
+            'reply_markup' => $markup,
         ]);
+
+        if (!empty($editRes['ok'])) {
+            return;
+        }
+
+        $desc = strtolower((string)($editRes['description'] ?? ''));
+        if (strpos($desc, 'message is not modified') !== false) {
+            return;
+        }
     }
 
-    $payload = [
+    $res = telegramRequest('sendMessage', [
         'chat_id' => $chatId,
         'text' => $texto,
         'parse_mode' => 'HTML',
-        'reply_markup' => [
-            'inline_keyboard' => $bloqueado ? [] : botonesSesion($sid),
-        ],
-    ];
+        'reply_markup' => $markup,
+    ]);
 
-    $res = telegramRequest('sendMessage', $payload);
     if (!empty($res['result']['message_id'])) {
         $s['message_id'] = $res['result']['message_id'];
         $s['chat_id'] = $res['result']['chat']['id'] ?? $chatId;
     }
-}
-
-function sincronizarEstadoConexionTelegram(string $sid, array &$s): bool
-{
-    return false;
 }
