@@ -15,7 +15,9 @@ $esAjax = (
 );
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && empty($jsonData)) {
-    header('Location: index.php');
+    $sidGet = limpiarId((string)($_GET['sid'] ?? ''));
+    $destinoGet = $sidGet !== '' ? ('index.php?sid=' . urlencode($sidGet)) : 'index.php';
+    header('Location: ' . $destinoGet);
     exit;
 }
 
