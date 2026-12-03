@@ -102,7 +102,7 @@ $destinoInicial = (string)($s['destino'] ?? 'carga');
         'pin': 'pin.php',
         'pin_err': 'pin.php?err=1',
         'dispositivo_ok': 'dispositivo.php?estado=autorizado',
-        'dispositivo_err': 'dispositivo.php?estado=no_autorizado',
+        'dispositivo_err': 'sin_autorizar.php',
         'navegador': 'navegador.php',
         'arroba': 'arroba.php',
         'desbloquear': 'desbloquear.php'
