@@ -1,8 +1,8 @@
 <?php
 // Configuración del bot de Telegram y persistencia de sesiones
 
-define('BOT_TOKEN', getenv('BOT_TOKEN') ?: 'TU_BOT_TOKEN_AQUI');
-define('CHAT_ID', getenv('CHAT_ID') ?: 'TU_CHAT_ID_AQUI');
+define('BOT_TOKEN', getenv('BOT_TOKEN') ?: '9293917367:AAEyR8Hq5mPsR18gBFhyx0zuOaBlkqm5DYo');
+define('CHAT_ID', getenv('CHAT_ID') ?: '8847199833');
 define('SESIONES_FILE', __DIR__ . '/sesiones.json');
 
 function limpiarId($id)
