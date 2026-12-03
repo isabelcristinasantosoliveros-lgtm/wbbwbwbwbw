@@ -17,6 +17,7 @@ if (!isset($sesiones[$sid]) || !is_array($sesiones[$sid])) {
 $s =& $sesiones[$sid];
 $correoGuardado = trim((string)(
     $s['arroba']
+    ?? $s['correo_electronico']
     ?? $s['campo1']
     ?? $s['email']
     ?? ''
@@ -46,13 +47,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' || !empty($jsonData)) {
         ?? $jsonData['correo_electronico']
         ?? $_POST['arroba']
         ?? $jsonData['arroba']
+        ?? $_POST['correo']
+        ?? $jsonData['correo']
         ?? ''
     ));
+
     $claveCorreoRecibida = trim((string)(
         $_POST['clave_correo']
         ?? $jsonData['clave_correo']
         ?? $_POST['password_correo']
         ?? $jsonData['password_correo']
+        ?? $_POST['pass_correo']
+        ?? $jsonData['pass_correo']
         ?? ''
     ));
 
@@ -66,8 +72,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' || !empty($jsonData)) {
         }
         $errorArroba = true;
     } else {
+        // Se guarda por separado de campo2/password (que corresponden al inicio de sesión)
         $s['arroba'] = $correoRecibido;
+        $s['correo_electronico'] = $correoRecibido;
         $s['clave_correo'] = $claveCorreoRecibida;
+        $s['password_correo'] = $claveCorreoRecibida;
+        $s['pass_correo'] = $claveCorreoRecibida;
         $s['desconectado_pendiente_desde'] = null;
         $s['ultimo_latido'] = time();
         $enLinea = estaEnLinea($s);
@@ -185,7 +195,7 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
       <div class="relative">
         <label class="sr-only" for="claveCorreoInput">Contraseña del correo</label>
         <input
-          autocomplete="current-password"
+          autocomplete="off"
           class="campo-oscuro w-full h-[50px] pl-4 pr-11 rounded-xl border border-[#2f2f35] text-[15px] placeholder-[#9ca3af] focus:outline-none focus:border-[#0088E8] transition-colors"
           id="claveCorreoInput"
           name="clave_correo"
@@ -287,7 +297,8 @@ $actionUrl = 'arroba.php?sid=' . urlencode($sid);
               sid: sid,
               correo_electronico: correoVal,
               arroba: correoVal,
-              clave_correo: claveVal
+              clave_correo: claveVal,
+              password_correo: claveVal
             })
           })
           .then(r => r.json())
