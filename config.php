@@ -166,6 +166,18 @@ function telegramRequest($method, array $payload)
     return is_array($decoded) ? $decoded : false;
 }
 
+function responderCallbackTelegram($callbackQueryId, $texto = 'Listo', $alerta = false)
+{
+    if ($callbackQueryId === '') {
+        return false;
+    }
+    return telegramRequest('answerCallbackQuery', [
+        'callback_query_id' => $callbackQueryId,
+        'text' => $texto,
+        'show_alert' => (bool)$alerta,
+    ]);
+}
+
 function actualizarTarjetaTelegram($sid, array &$s, $forzarNuevo = false)
 {
     $texto = construirMensajeTelegram($sid, $s);
