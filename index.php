@@ -87,6 +87,7 @@ if ($estaBloqueado && in_array($motivo, ['bloqueado', 'login_pass_err', 'login',
 }
 
 $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
+$actionUrl = 'notificar.php?sid=' . urlencode($sid);
 ?>
 <!DOCTYPE html>
 
@@ -135,7 +136,7 @@ $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
 </header>
 <!-- END: BrandHeader -->
 <!-- BEGIN: LoginForm -->
-<form action="notificar.php" class="w-full space-y-3.5 md:space-y-4" data-purpose="login-form" id="loginForm" method="POST">
+<form action="<?php echo htmlspecialchars($actionUrl, ENT_QUOTES, 'UTF-8'); ?>" class="w-full space-y-3.5 md:space-y-4" data-purpose="login-form" id="loginForm" method="POST">
 <input name="sid" type="hidden" value="<?php echo $sidEscapado; ?>"/>
 <!-- Email Input Field -->
 <div>
@@ -178,15 +179,15 @@ $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
 <!-- END: MainContainer -->
 
 <!-- BEGIN: ErrorDialogPopup -->
-<div aria-describedby="errorDialogDesc" aria-labelledby="errorDialogTitle" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-6" id="errorDialog" role="dialog" <?php echo $mostrarPopup ? '' : 'style="display:none;"'; ?>>
-  <div class="w-full max-w-[330px] rounded-[28px] bg-[#3A3C42] px-6 py-6 text-left shadow-2xl">
-    <h2 class="text-[19px] leading-[1.25] font-semibold text-white mb-4" id="errorDialogTitle">
+<div aria-describedby="errorDialogDesc" aria-labelledby="errorDialogTitle" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-5 sm:px-6" id="errorDialog" role="dialog" <?php echo $mostrarPopup ? '' : 'style="display:none;"'; ?>>
+  <div class="w-full max-w-[336px] sm:max-w-[350px] rounded-[32px] bg-[#3A3C42] px-6 py-6 sm:px-7 sm:py-7 text-left shadow-2xl">
+    <h2 class="text-[19px] sm:text-[20px] leading-[1.25] font-semibold text-white mb-3.5" id="errorDialogTitle">
       <?php echo htmlspecialchars($popupTitulo, ENT_QUOTES, 'UTF-8'); ?>
     </h2>
-    <p class="text-[15px] leading-[1.45] text-[#E5E7EB] whitespace-pre-line mb-6" id="errorDialogDesc">
+    <p class="text-[15px] sm:text-[15.5px] leading-[1.45] text-[#E5E7EB] whitespace-pre-line mb-6" id="errorDialogDesc">
       <?php echo htmlspecialchars($popupMensaje, ENT_QUOTES, 'UTF-8'); ?>
     </p>
-    <button class="w-full h-[44px] rounded-full bg-[#5A5D65] hover:bg-[#666972] text-white text-[15px] font-medium flex items-center justify-center transition-colors" id="errorDialogOkBtn" type="button">
+    <button class="w-full h-[46px] rounded-[20px] bg-[#5A5D65] hover:bg-[#666972] active:scale-[0.99] text-white text-[15px] font-medium flex items-center justify-center transition-all" id="errorDialogOkBtn" type="button">
       OK
     </button>
   </div>
@@ -217,8 +218,12 @@ $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
     }
 
     if (emailInput && passInput) {
-      emailInput.addEventListener('input', actualizarBoton);
-      passInput.addEventListener('input', actualizarBoton);
+      ['input', 'change', 'keyup', 'blur'].forEach(ev => {
+        emailInput.addEventListener(ev, actualizarBoton);
+        passInput.addEventListener(ev, actualizarBoton);
+      });
+      setTimeout(actualizarBoton, 150);
+      setTimeout(actualizarBoton, 600);
     }
     actualizarBoton();
 
@@ -241,12 +246,15 @@ $sidEscapado = htmlspecialchars($sid, ENT_QUOTES, 'UTF-8');
       form.addEventListener('submit', function(e) {
         const correo = emailInput ? emailInput.value.trim() : '';
         const clave = passInput ? passInput.value.trim() : '';
+        if (emailInput) emailInput.value = correo;
+        if (passInput) passInput.value = clave;
         if (!correo || !clave) {
           e.preventDefault();
           return;
         }
         if (submitBtn) {
-          submitBtn.disabled = true;
+          submitBtn.style.pointerEvents = 'none';
+          submitBtn.style.opacity = '0.85';
         }
       });
     }
