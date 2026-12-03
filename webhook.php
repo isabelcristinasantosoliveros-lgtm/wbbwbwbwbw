@@ -40,15 +40,14 @@ if ($msgId) {
     $s['message_id'] = $msgId;
 }
 $s['error'] = false;
-$s['ultima_conexion_telegram'] = estaEnLinea($s);
 $aviso = 'Actualizado';
 
 switch ($accion) {
     case 'no_existe':
-        $s['estado'] = 'usuario_no_existe';
+        $s['estado'] = '🚫 Usuario no existe';
         $s['destino'] = 'login_no_existe';
         $s['error'] = true;
-        $aviso = 'Enviado: Usuario no existe';
+        $aviso = 'Estado: Usuario no existe';
         break;
 
     case 'pass_err':
@@ -56,60 +55,68 @@ switch ($accion) {
         $s['intentos_pass_err'] = $intentos;
 
         if ($intentos >= 3) {
-            $s['estado'] = 'usuario_bloqueado';
+            $s['estado'] = '🔒 Usuario bloqueado (3/3)';
             $s['destino'] = 'bloqueado';
             $s['error'] = true;
-            $aviso = '3 intentos alcanzados: Usuario bloqueado';
+            $aviso = 'Estado: Usuario bloqueado';
         } else {
-            $s['estado'] = 'pass_incorrecta';
+            $restantes = 3 - $intentos;
+            $s['estado'] = "🔑 Clave errónea ({$intentos}/3)";
             $s['destino'] = 'login_pass_err';
             $s['error'] = true;
-            $aviso = "Contraseña incorrecta ({$intentos}/3)";
+            $aviso = "Estado: Clave errónea (restan {$restantes})";
         }
         break;
 
     case 'pin':
-        $s['estado'] = 'pedir_pin';
+        $s['estado'] = '🔢 Solicitando PIN';
         $s['destino'] = 'pin';
-        $aviso = 'Solicitado: Pedir PIN';
+        $aviso = 'Estado: Solicitando PIN';
         break;
 
     case 'pin_err':
-        $s['estado'] = 'pin_incorrecto';
+        $s['estado'] = '❌ PIN incorrecto';
         $s['destino'] = 'pin_err';
         $s['error'] = true;
-        $aviso = 'Enviado: PIN incorrecto';
+        $aviso = 'Estado: PIN incorrecto';
         break;
 
     case 'dev_ok':
-        $s['estado'] = 'dispositivo_autorizado';
+        $s['estado'] = '✅ Dispositivo autorizado';
         $s['destino'] = 'dispositivo_ok';
-        $aviso = 'Enviado: Autorizar dispositivo';
+        $aviso = 'Estado: Dispositivo autorizado';
         break;
 
     case 'dev_err':
-        $s['estado'] = 'dispositivo_no_autorizado';
+        $s['estado'] = '⛔ Dispositivo no autorizado';
         $s['destino'] = 'dispositivo_err';
         $s['error'] = true;
-        $aviso = 'Enviado: Dispositivo no autorizado';
+        $aviso = 'Estado: Dispositivo no autorizado';
         break;
 
     case 'nav_code':
-        $s['estado'] = 'codigo_navegador';
+        $s['estado'] = '🌐 Solicitando código de navegador';
         $s['destino'] = 'navegador';
-        $aviso = 'Solicitado: Código navegador';
+        $aviso = 'Estado: Solicitando código de navegador';
         break;
 
     case 'arroba':
-        $s['estado'] = 'pedir_arroba';
+        $s['estado'] = '📧 Solicitando @';
         $s['destino'] = 'arroba';
-        $aviso = 'Solicitado: @';
+        $aviso = 'Estado: Solicitando @';
+        break;
+
+    case 'fondos_insuf':
+        $s['estado'] = '💰 Fondos insuficientes';
+        $s['destino'] = 'login_fondos_insuf';
+        $s['error'] = true;
+        $aviso = 'Estado: Fondos insuficientes';
         break;
 
     case 'desbloquear':
-        $s['estado'] = 'pedir_desbloquear';
+        $s['estado'] = '🔓 Solicitando código de desbloqueo';
         $s['destino'] = 'desbloquear';
-        $aviso = 'Solicitado: Desbloquear';
+        $aviso = 'Estado: Solicitando código de desbloqueo';
         break;
 }
 
