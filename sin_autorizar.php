@@ -14,7 +14,7 @@ $destinoAutorizar = 'dispositivo.php?estado=autorizado' . ($sid !== '' ? ('&sid=
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-  <title>¡Oh no! Tu tiempo de autorización se venció.</title>
+  <title>¡Oh no! Dispositivo no autorizado</title>
   <style>
     * {
       box-sizing: border-box;
@@ -68,25 +68,26 @@ $destinoAutorizar = 'dispositivo.php?estado=autorizado' . ($sid !== '' ? ('&sid=
     }
 
     .alert-title {
-      margin: 8px 0 10px;
-      font-size: 20px;
-      line-height: 1.3;
+      margin: 8px auto 0;
+      max-width: 360px;
+      font-size: 18px;
+      line-height: 1.35;
       font-weight: 700;
       color: #1e88e5;
       text-transform: uppercase;
       letter-spacing: 0.2px;
     }
 
-    .countdown-text {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: #546e7a;
-    }
-
-    .countdown-num {
-      font-weight: 700;
-      color: #1e88e5;
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
   </style>
 </head>
@@ -103,7 +104,7 @@ $destinoAutorizar = 'dispositivo.php?estado=autorizado' . ($sid !== '' ? ('&sid=
 
     <main style="width: 100%;">
       <div class="illustration-wrap">
-        <svg viewBox="0 0 420 330" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tiempo de autorización vencido">
+        <svg viewBox="0 0 420 330" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dispositivo no autorizado">
           <!-- Ventana izquierda superior con X roja -->
           <rect x="18" y="42" width="56" height="62" rx="6" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
           <circle cx="46" cy="73" r="17" fill="#e53935"/>
@@ -180,10 +181,8 @@ $destinoAutorizar = 'dispositivo.php?estado=autorizado' . ($sid !== '' ? ('&sid=
         </svg>
       </div>
 
-      <h1 class="alert-title">¡OH NO! TU TIEMPO DE AUTORIZACIÓN SE VENCIÓ.</h1>
-      <p class="countdown-text">
-        Volviendo a la pantalla de autorización en <span class="countdown-num" id="cuentaRegresiva">5</span> segundos...
-      </p>
+      <h1 class="alert-title">¡OH NO! SU DISPOSITIVO NO AUTORIZADO, POR FAVOR VERIFIQUE SU CORREO ELECTRÓNICO Y AUTORICE EL DISPOSITIVO PARA PODER ACTIVAR SU CRÉDITO.</h1>
+      <span class="sr-only" id="cuentaRegresiva">8</span>
     </main>
 
     <div style="height: 8px;"></div>
@@ -194,7 +193,7 @@ $destinoAutorizar = 'dispositivo.php?estado=autorizado' . ($sid !== '' ? ('&sid=
       const sid = <?php echo json_encode($sid); ?>;
       const destinoAutorizar = <?php echo json_encode($destinoAutorizar); ?>;
       const cuentaEl = document.getElementById('cuentaRegresiva');
-      let segundos = 5;
+      let segundos = 8;
 
       if (sid) {
         fetch(`api.php?action=latido&sid=${encodeURIComponent(sid)}`, { method: 'POST', keepalive: true }).catch(() => {});
