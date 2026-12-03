@@ -7,7 +7,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 $action = (string)($_GET['action'] ?? '');
 $sid = limpiarId((string)($_GET['sid'] ?? ''));
 
-$inputJson = json_decode((string)file_get_contents('php://input'), true);
+$inputJson = json_decode((string)@file_get_contents('php://input'), true);
 if (!is_array($inputJson)) {
     $inputJson = [];
 }
