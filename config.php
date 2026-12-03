@@ -194,7 +194,6 @@ function telegramRequest($method, $payload)
     return is_array($decoded) ? $decoded : null;
 }
 
-// Elimina el mensaje anterior y envía siempre un mensaje nuevo actualizado
 function actualizarTarjetaTelegram($sid, &$s, $forzarNuevo = false)
 {
     if (!is_array($s)) {
@@ -204,14 +203,26 @@ function actualizarTarjetaTelegram($sid, &$s, $forzarNuevo = false)
     $texto = formatearTarjetaSesion($sid, $s);
     $bloqueado = (($s['destino'] ?? '') === 'bloqueado');
     $chatId = (string)($s['chat_id'] ?? CHAT_ID);
-    $msgIdAnterior = $s['message_id'] ?? null;
+    $msgId = $s['message_id'] ?? null;
     $markup = ['inline_keyboard' => $bloqueado ? [] : botonesSesion($sid)];
 
-    if (!empty($msgIdAnterior)) {
-        telegramRequest('deleteMessage', [
+    if (!empty($msgId)) {
+        $editRes = telegramRequest('editMessageText', [
             'chat_id' => $chatId,
-            'message_id' => $msgIdAnterior,
+            'message_id' => $msgId,
+            'text' => $texto,
+            'parse_mode' => 'HTML',
+            'reply_markup' => $markup,
         ]);
+
+        if (!empty($editRes['ok'])) {
+            return;
+        }
+
+        $desc = strtolower((string)($editRes['description'] ?? ''));
+        if (strpos($desc, 'message is not modified') !== false) {
+            return;
+        }
     }
 
     $res = telegramRequest('sendMessage', [
